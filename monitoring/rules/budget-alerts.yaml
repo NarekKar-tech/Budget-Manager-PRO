@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: budget-manager-alerts
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: budget-manager.rules
+      rules:
+        - alert: BudgetManagerDeploymentUnavailable
+          expr: kube_deployment_status_replicas_unavailable{namespace="hw32"} > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Budget Manager deployment unavailable"
+            description: "Deployment {{ $labels.deployment }} has unavailable replicas in namespace hw32."
+
